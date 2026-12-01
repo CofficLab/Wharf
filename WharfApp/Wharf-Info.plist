@@ -15,7 +15,7 @@
 	<key>SUFeedURL</key>
 	<string>https://github.com/CofficLab/Wharf/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
-	<string>v890qsXzKVJ/CNP+Oh5BVnwGbc+u/sVFZ5yIgPn0aqE=</string>
+	<string>Hc6SLHgS0Js7I65wiHU2VDSV2MfmMUhK9n1CejTx4Xs=</string>
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 </dict>
