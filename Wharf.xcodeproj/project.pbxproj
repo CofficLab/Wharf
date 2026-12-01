@@ -1085,7 +1085,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Wharf UI Test Host";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.coffic.wharf.uitesthost;
 				PRODUCT_NAME = WharfUITestHost;
 				SDKROOT = macosx;
@@ -1135,7 +1135,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Wharf;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.coffic.wharf;
 				PRODUCT_NAME = Wharf;
 				SDKROOT = macosx;
@@ -1220,7 +1220,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Wharf;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.coffic.wharf;
 				PRODUCT_NAME = Wharf;
 				SDKROOT = macosx;
@@ -1249,7 +1249,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Wharf UI Test Host";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.coffic.wharf.uitesthost;
 				PRODUCT_NAME = WharfUITestHost;
 				SDKROOT = macosx;
