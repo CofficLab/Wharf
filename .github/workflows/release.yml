@@ -21,6 +21,7 @@ env:
   SCHEME: Wharf
   ENTITLEMENTS_PATH: WharfApp/App.entitlements
   REPO_LINK: https://github.com/${{ github.repository }}
+  R2_API_URL: https://data.coffic.cn
 
 jobs:
   release:
@@ -232,6 +233,26 @@ jobs:
           files: |
             updates/${{ env.SCHEME }}-${{ env.VERSION }}.dmg
             appcast.xml
+
+      - name: Upload to R2
+        env:
+          WEBHOOK_SECRET: ${{ secrets.COFFIC_APP_UPLOAD_KEY }}
+        run: |
+          set -euo pipefail
+          upload_file() {
+            local file="$1"
+            local key="$2"
+            local response
+            echo "Uploading to R2: ${key}"
+            response="$(curl -sS -X POST "${R2_API_URL}/wharf/upload" \
+              -H "X-Webhook-Secret: ${WEBHOOK_SECRET}" \
+              -F "file=@${file}" \
+              -F "key=${key}")"
+            echo "Response: ${response}"
+            echo "${response}" | grep -q '"success":true'
+          }
+          upload_file "updates/${SCHEME}-${VERSION}.dmg" "wharf/${SCHEME}-${VERSION}.dmg"
+          upload_file "appcast.xml" "wharf/appcast.xml"
 
       - name: Clean signing credentials
         if: always()
