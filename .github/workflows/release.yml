@@ -49,8 +49,12 @@ jobs:
           set -euo pipefail
           if [[ -n "${INPUT_VERSION:-}" ]]; then
             version="${INPUT_VERSION}"
-          else
+          elif [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             version="${GITHUB_REF_NAME#v}"
+          else
+            # Manual dispatch from a branch: ship the project's marketing
+            # version, matching the Lode release convention.
+            version="$(awk -F'= ' '/MARKETING_VERSION =/{gsub(/[;"]/, "", $2); print $2; exit}' Wharf.xcodeproj/project.pbxproj)"
           fi
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
             echo "::error::Invalid release version: $version"
