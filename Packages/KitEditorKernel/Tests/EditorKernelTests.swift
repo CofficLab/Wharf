@@ -1331,7 +1331,7 @@ struct EditorKernelTests {
         )
         #expect(
             EditorStatusMessageCatalog.externalFileChangedOnDisk(isProjectFile: true)
-                == "project.pbxproj changed on disk. Prefer the project version or keep the Lumi version before saving again."
+                == "project.pbxproj changed on disk. Prefer the project version or keep the Wharf version before saving again."
         )
         #expect(EditorStatusMessageCatalog.saveFailed("Disk full") == "Save failed. Disk full")
         #expect(EditorStatusMessageCatalog.fileNotFound() == "Save failed. The file no longer exists on disk.")

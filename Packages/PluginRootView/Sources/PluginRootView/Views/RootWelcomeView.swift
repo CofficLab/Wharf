@@ -22,7 +22,7 @@ struct RootWelcomeView: View {
                     .frame(maxHeight: 80)
 
                 VStack(spacing: DesignTokens.Spacing.md) {
-                    Text(pluginLocalization.string("Welcome to Lumi"))
+                    Text(pluginLocalization.string("Welcome to Wharf"))
                         .font(.appTitle)
                         .foregroundStyle(theme.textPrimary)
                         .accessibilityIdentifier("root.welcome.title")

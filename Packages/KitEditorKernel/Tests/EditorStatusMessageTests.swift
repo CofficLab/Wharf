@@ -26,20 +26,20 @@ struct EditorStatusMessageCatalogTests {
     @Test
     func externalFileChangedOnDiskForProjectFile() {
         let message = EditorStatusMessageCatalog.externalFileChangedOnDisk(isProjectFile: true)
-        #expect(message == "project.pbxproj changed on disk. Prefer the project version or keep the Lumi version before saving again.")
+        #expect(message == "project.pbxproj changed on disk. Prefer the project version or keep the Wharf version before saving again.")
     }
 
     @Test
     func externalFileChangedOnDiskForProjectFileWithFileName() {
         // Project file flag overrides fileName
         let message = EditorStatusMessageCatalog.externalFileChangedOnDisk(fileName: "test.swift", isProjectFile: true)
-        #expect(message == "project.pbxproj changed on disk. Prefer the project version or keep the Lumi version before saving again.")
+        #expect(message == "project.pbxproj changed on disk. Prefer the project version or keep the Wharf version before saving again.")
     }
 
     @Test
     func projectFileSaveConfirmation() {
         let message = EditorStatusMessageCatalog.projectFileSaveConfirmation(fileName: "project.pbxproj")
-        #expect(message == "project.pbxproj is an Xcode project file. Saving from Lumi can conflict with concurrent Xcode edits.")
+        #expect(message == "project.pbxproj is an Xcode project file. Saving from Wharf can conflict with concurrent Xcode edits.")
     }
 
     @Test

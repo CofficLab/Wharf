@@ -249,126 +249,126 @@
         }
       }
     },
-    "Welcome to Lumi" : {
+    "Welcome to Wharf" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welcome to Lumi"
+            "value" : "Welcome to Wharf"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "欢迎使用 Lumi"
+            "value" : "欢迎使用 Wharf"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "欢迎使用 Lumi"
+            "value" : "欢迎使用 Wharf"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "欢迎使用 Lumi"
+            "value" : "欢迎使用 Wharf"
           }
         },
         "zh-TW" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "欢迎使用 Lumi"
+            "value" : "欢迎使用 Wharf"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lumi へようこそ"
+            "value" : "Wharf へようこそ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lumi에 오신 것을 환영합니다"
+            "value" : "Wharf에 오신 것을 환영합니다"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bienvenido a Lumi"
+            "value" : "Bienvenido a Wharf"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bienvenue dans Lumi"
+            "value" : "Bienvenue dans Wharf"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Willkommen bei Lumi"
+            "value" : "Willkommen bei Wharf"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Benvenuti a Lumi"
+            "value" : "Benvenuti a Wharf"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bem-vindo à Lumi"
+            "value" : "Bem-vindo à Wharf"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добро пожаловать в Люми"
+            "value" : "Добро пожаловать в Wharf"
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مرحبا بكم في لومي"
+            "value" : "مرحبا بكم في Wharf"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lumi'ye hoş geldiniz"
+            "value" : "Wharf'ye hoş geldiniz"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welkom bij Lumi"
+            "value" : "Welkom bij Wharf"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Witamy w Lumi"
+            "value" : "Witamy w Wharf"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chào mừng đến với Lumi"
+            "value" : "Chào mừng đến với Wharf"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welcome to Lumi"
+            "value" : "Welcome to Wharf"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selamat datang di Lumi"
+            "value" : "Selamat datang di Wharf"
           }
         }
       }

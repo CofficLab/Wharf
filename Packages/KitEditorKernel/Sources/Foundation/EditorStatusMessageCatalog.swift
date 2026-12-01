@@ -3,7 +3,7 @@ import Foundation
 public enum EditorStatusMessageCatalog {
     public static func externalFileChangedOnDisk(fileName: String? = nil, isProjectFile: Bool = false) -> String {
         if isProjectFile {
-            return "project.pbxproj changed on disk. Prefer the project version or keep the Lumi version before saving again."
+            return "project.pbxproj changed on disk. Prefer the project version or keep the Wharf version before saving again."
         }
         if let fileName, !fileName.isEmpty {
             return "\(fileName) changed on disk. Reload or keep the editor version."
@@ -12,7 +12,7 @@ public enum EditorStatusMessageCatalog {
     }
 
     public static func projectFileSaveConfirmation(fileName: String) -> String {
-        "\(fileName) is an Xcode project file. Saving from Lumi can conflict with concurrent Xcode edits."
+        "\(fileName) is an Xcode project file. Saving from Wharf can conflict with concurrent Xcode edits."
     }
 
     public static func saveFailed(_ detail: String? = nil) -> String {
