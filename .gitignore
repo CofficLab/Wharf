@@ -1,0 +1,18 @@
+# Xcode
+xcuserdata/
+DerivedData/
+build/
+*.xcuserstate
+
+# Finder metadata
+.DS_Store
+
+# Swift Package Manager
+.swiftpm/
+.build/
+SourcePackages/
+Packages/*/Package.resolved
+!Wharf.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
+# Integration test fixtures (generated TLS certs / ACL / keys; never committed)
+scripts/integration/.fixtures/

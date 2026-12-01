@@ -1,0 +1,50 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Ask me to rewrite, polish, or restructure the open document.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask me to rewrite, polish, or restructure the open document."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以让我改写、润色，或重新组织这篇文档的结构。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以讓我改寫、潤色，或重新組織這篇文件的結構。"
+          }
+        }
+      }
+    },
+    "How can I help with this document?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How can I help with this document?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这篇文档要怎么改？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這篇文件要怎麼改？"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

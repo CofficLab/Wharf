@@ -1,0 +1,237 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Marketing version to ship (e.g. 1.0.2). Defaults to the pushed tag.'
+        required: false
+
+concurrency:
+  group: release-wharf
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  SCHEME: Wharf
+  ENTITLEMENTS_PATH: WharfApp/App.entitlements
+  REPO_LINK: https://github.com/${{ github.repository }}
+
+jobs:
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Show toolchain
+        run: |
+          swift --version
+          xcodebuild -version
+
+      - name: Compute release version and tag
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${INPUT_VERSION:-}" ]]; then
+            version="${INPUT_VERSION}"
+          else
+            version="${GITHUB_REF_NAME#v}"
+          fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "::error::Invalid release version: $version"
+            exit 1
+          }
+          build="$(git rev-list --count HEAD)"
+          tag="v${version}"
+          previous_tag="$(git tag -l 'v*' | sort -V | grep -Fvx "${tag}" | tail -n 1 || true)"
+          echo "Version: ${version} (build ${build}, tag ${tag})"
+          {
+            echo "VERSION=${version}"
+            echo "BUILD_NUMBER=${build}"
+            echo "TAG=${tag}"
+            echo "PREVIOUS_TAG=${previous_tag}"
+          } >> "$GITHUB_ENV"
+
+      - name: Detect signing credentials
+        id: signing
+        env:
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${BUILD_CERTIFICATE_BASE64:-}" ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No Developer ID certificate in secrets; the DMG will be ad-hoc signed and macOS will quarantine it on download."
+          fi
+
+      - name: Setup macOS signing
+        id: credentials
+        if: steps.signing.outputs.available == 'true'
+        env:
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          BUILD_CERTIFICATE_P12_PASSWORD: ${{ secrets.BUILD_CERTIFICATE_P12_PASSWORD }}
+          APP_STORE_CONNECT_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          chmod +x .github/scripts/setup-macos-signing.sh
+          source .github/scripts/setup-macos-signing.sh
+          {
+            echo "signing_identity=${SIGNING_IDENTITY}"
+            echo "team_id=${TEAM_ID}"
+            echo "api_key_path=${API_KEY_PATH}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build app (Release)
+        run: |
+          set -euo pipefail
+          # A SYMROOT override would leak into every SPM checkout and break
+          # cross-package swiftmodule discovery; -derivedDataPath keeps the
+          # package builds intact.
+          xcodebuild \
+            -project Wharf.xcodeproj \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -destination 'platform=macOS,arch=arm64' \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            MARKETING_VERSION="${VERSION}" \
+            CURRENT_PROJECT_VERSION="${BUILD_NUMBER}" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            CODE_SIGNING_REQUIRED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            -derivedDataPath build/DerivedData \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            build
+
+      - name: Codesign app
+        if: steps.signing.outputs.available == 'true'
+        run: |
+          set -euo pipefail
+          app="build/DerivedData/Build/Products/Release/${SCHEME}.app"
+          [[ -d "$app" ]] || { echo "::error::Built app not found at $app"; exit 1; }
+          chmod +x .github/scripts/sign_app.sh
+          .github/scripts/sign_app.sh "$app" \
+            "${{ steps.credentials.outputs.signing_identity }}" \
+            "${ENTITLEMENTS_PATH}"
+
+      - name: Create designed DMG
+        run: |
+          set -euo pipefail
+          chmod +x .github/scripts/create-designed-dmg.sh .github/scripts/sign-dmg.sh
+          .github/scripts/create-designed-dmg.sh \
+            "build/DerivedData/Build/Products/Release/${SCHEME}.app" \
+            "updates/${SCHEME}-${VERSION}.dmg" \
+            "${SCHEME}" .github/dmg/Wharf-dmg-background.png "${SCHEME}"
+
+      - name: Sign disk image
+        if: steps.signing.outputs.available == 'true'
+        run: |
+          .github/scripts/sign-dmg.sh "updates/${SCHEME}-${VERSION}.dmg" "${{ steps.credentials.outputs.signing_identity }}"
+
+      - name: Notarize DMG
+        if: steps.signing.outputs.available == 'true'
+        run: |
+          set -euo pipefail
+          dmg="updates/${SCHEME}-${VERSION}.dmg"
+          xcrun notarytool submit "$dmg" \
+            --key "${{ steps.credentials.outputs.api_key_path }}" \
+            --key-id "${{ secrets.APP_STORE_CONNECT_KEY_ID }}" \
+            --issuer "${{ secrets.APP_STORE_CONNECT_KEY_ISSUER_ID }}" \
+            --wait --timeout 15m
+          xcrun stapler staple "$dmg"
+
+      - name: Validate notarization
+        if: steps.signing.outputs.available == 'true'
+        run: xcrun stapler validate "updates/${SCHEME}-${VERSION}.dmg"
+
+      - name: Generate changelog
+        run: |
+          set -euo pipefail
+          if [[ -z "${PREVIOUS_TAG:-}" ]]; then
+            printf '## Release %s\n\nInitial release\n' "${VERSION}" > changelog.md
+          else
+            changes="$(git log "${PREVIOUS_TAG}..HEAD" --no-merges --pretty=format:'- %s' \
+              | grep -Ev '^- (ci|chore|build|style|test)(\(|:)' \
+              | sort -u | head -20 || true)"
+            [[ -n "$changes" ]] || changes="- Maintenance and stability improvements"
+            printf '## Release %s\n\n### Changes since %s\n\n%s\n' \
+              "${VERSION}" "${PREVIOUS_TAG}" "${changes}" > changelog.md
+          fi
+          cat changelog.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Generate appcast
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY_WHARF }}
+        run: |
+          set -euo pipefail
+          [[ -n "${SPARKLE_PRIVATE_KEY:-}" ]] || {
+            echo "::error::SPARKLE_PRIVATE_KEY_WHARF secret is missing; create it once with scripts/release/generate-key.sh."
+            exit 1
+          }
+          key_file="${RUNNER_TEMP}/wharf-ed-private-key.b64"
+          printf '%s' "${SPARKLE_PRIVATE_KEY}" > "${key_file}"
+          chmod 600 "${key_file}"
+          rm -rf appcast_input
+          mkdir appcast_input
+          cp "updates/${SCHEME}-${VERSION}.dmg" appcast_input/
+          # Enclosures point at the release owning the DMG; the feed itself is
+          # published as appcast.xml on the newest release (see SUFeedURL).
+          WHARF_SPARKLE_ED_KEY_FILE="${key_file}" \
+            scripts/release/make-appcast.sh appcast_input \
+            "${REPO_LINK}/releases/download/${TAG}/" appcast.xml
+          notes_html="$(gh api markdown -F text=@changelog.md -f mode=gfm)"
+          export RELEASE_NOTES_HTML="${notes_html}"
+          export RELEASE_NOTES_LINK="${REPO_LINK}/releases/tag/${TAG}"
+          perl -0777 -pe '
+            if (!$done++) {
+              my $notes = $ENV{RELEASE_NOTES_HTML} // "";
+              my $link = $ENV{RELEASE_NOTES_LINK} // "";
+              my $insert = qq{\n            <description><![CDATA[$notes]]></description>\n            <sparkle:fullReleaseNotesLink>$link</sparkle:fullReleaseNotesLink>};
+              s/(<sparkle:minimumSystemVersion>[^<]+<\/sparkle:minimumSystemVersion>)(?!\s*<description)/$1$insert/s;
+            }
+          ' appcast.xml > appcast.tmp.xml && mv appcast.tmp.xml appcast.xml
+          rm -f "${key_file}"
+          grep -q 'sparkle:edSignature' appcast.xml || {
+            echo "::error::appcast has no EdDSA signature"
+            exit 1
+          }
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ env.TAG }}
+          name: ${{ env.SCHEME }} ${{ env.VERSION }}
+          body_path: changelog.md
+          files: |
+            updates/${{ env.SCHEME }}-${{ env.VERSION }}.dmg
+            appcast.xml
+
+      - name: Clean signing credentials
+        if: always()
+        run: |
+          security delete-keychain "${RUNNER_TEMP}/app-signing.keychain-db" 2>/dev/null || true
+          rm -f "${RUNNER_TEMP}/build_certificate.p12" \
+            "$HOME/private_keys/AuthKey_${{ secrets.APP_STORE_CONNECT_KEY_ID }}.p8" || true
